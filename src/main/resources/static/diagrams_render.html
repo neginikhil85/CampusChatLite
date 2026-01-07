@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: white;
+            padding: 20px;
+        }
+
+        .diagram-container {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 40px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #333;
+            text-align: center;
+        }
+    </style>
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</head>
+
+<body>
+
+    <!-- Diagram 1: Entity Relationship Diagram (ERD) -->
+    <div id="er-diagram" class="diagram-container">
+        <h2>Entity Relationship Diagram (ERD)</h2>
+        <div class="mermaid">
+            erDiagram
+            USER ||--o{ MESSAGE : sends
+            USER {
+            string id PK
+            string username UK
+            string password
+            string fullName
+            string profileImage
+            string status
+            map lastReadMap
+            }
+            MESSAGE {
+            string id PK
+            string sender FK
+            string content
+            string room
+            string type
+            datetime timestamp
+            }
+            CHANNEL ||--o{ MESSAGE : contains
+            CHANNEL {
+            string name PK
+            string type
+            }
+        </div>
+    </div>
+
+    <!-- Diagram 2: System Architecture / Flow -->
+    <div id="flow-diagram" class="diagram-container">
+        <h2>System Data Flow Architecture</h2>
+        <div class="mermaid">
+            graph TD
+            subgraph Client [Frontend (Browser)]
+            UI[User Interface]
+            JS[StompJS Client]
+            end
+
+            subgraph Server [Backend (Spring Boot)]
+            Ctrl[REST Controller]
+            Broker[Message Broker]
+            Repo[MongoDB Repository]
+            end
+
+            subgraph Database [Storage]
+            Mongo[(MongoDB)]
+            end
+
+            %% Flows
+            UI -->|1. Login/Register (HTTP)| Ctrl
+            Ctrl -->|2. Save/Verify| Repo
+            Repo -->|3. Persist| Mongo
+
+            UI -->|4. Connect (WebSocket)| JS
+            JS <-->|5. Bidirectional Stream| Broker
+
+                JS -->|6. Send Message| Broker
+                Broker -->|7. Broadcast to Subscribers| JS
+                Broker -.->|8. Async Save| Repo
+        </div>
+    </div>
+
+</body>
+
+</html>
